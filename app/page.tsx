@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 type Post = { id: number; title: string; body: string; category: string; image_url?: string | null; created_at: string; user_id: string };
+type Comment = { id: number; post_id: number; body: string; created_at: string; user_id: string };
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 let supabase: SupabaseClient | null = null;
@@ -12,6 +13,8 @@ export default function Home() {
   const [theme,setTheme] = useState("light");
   const [user,setUser] = useState<any>(null);
   const [posts,setPosts] = useState<Post[]>([]);
+  const [comments,setComments] = useState<Comment[]>([]);
+  const [commentDrafts,setCommentDrafts] = useState<Record<number,string>>({});
   const [category,setCategory] = useState("全部");
   const [search,setSearch] = useState("");
   const [email,setEmail] = useState("");
@@ -28,6 +31,16 @@ export default function Home() {
     if (!supabase) return;
     const {data,error} = await supabase.from("posts").select("*").order("created_at",{ascending:false});
     if (error) setMessage(error.message); else setPosts((data||[]) as Post[]);
+    const result = await supabase.from("comments").select("*").order("created_at",{ascending:true});
+    if (!result.error) setComments((result.data||[]) as Comment[]);
+  }
+  async function addComment(postId:number) {
+    const content = (commentDrafts[postId]||"").trim();
+    if (!supabase || !user) return setMessage("请先登录后发表评论。");
+    if (!content) return setMessage("评论内容不能为空。");
+    const {error} = await supabase.from("comments").insert({post_id:postId,body:content,user_id:user.id});
+    if (error) setMessage("评论失败："+error.message);
+    else { setCommentDrafts(v=>({...v,[postId]:""})); setMessage("评论成功！"); loadPosts(); }
   }
   useEffect(()=>{
     const saved = localStorage.getItem("tongren-theme");
@@ -70,7 +83,7 @@ export default function Home() {
     {!supabase && <div className="notice">网站页面已经准备好，账号和帖子功能需要连接在线数据库后才能启用。</div>}
     {showEditor && <section className="panel editor"><h2>发布新帖</h2><input placeholder="帖子标题" value={title} onChange={e=>setTitle(e.target.value)}/><select value={newCategory} onChange={e=>setNewCategory(e.target.value)}>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select><textarea placeholder="写下你想分享的内容…" value={body} onChange={e=>setBody(e.target.value)}/><label className="file">添加图片 <input type="file" accept="image/*" onChange={e=>setImage(e.target.files?.[0]||null)}/></label><button onClick={publish}>发布</button></section>}
     <section className="feed"><div className="feedhead"><h2>最新帖子</h2><span>{visible.length} 篇内容</span></div>
-      {visible.length===0?<div className="empty">{supabase?"暂时还没有帖子，来发布第一篇吧。":"论坛首页预览：连接数据库后，这里会显示大家发布的帖子。"}</div>:visible.map(p=><article className="post" key={p.id}><div className="meta">{p.category} · {new Date(p.created_at).toLocaleString()}</div><h3>{p.title}</h3><p>{p.body}</p>{p.image_url&&<img className="postimg" src={p.image_url} alt="帖子图片"/>}<div className="meta">作者 ID：{p.user_id.slice(0,8)}</div></article>)}
+      {visible.length===0?<div className="empty">{supabase?"暂时还没有帖子，来发布第一篇吧。":"论坛首页预览：连接数据库后，这里会显示大家发布的帖子。"}</div>:visible.map(p=><article className="post" key={p.id}><div className="meta">{p.category} · {new Date(p.created_at).toLocaleString()}</div><h3>{p.title}</h3><p>{p.body}</p>{p.image_url&&<img className="postimg" src={p.image_url} alt="帖子图片"/>}<div className="meta">作者 ID：{p.user_id.slice(0,8)}</div><div className="comments"><b>评论（{comments.filter(x=>x.post_id===p.id).length}）</b>{comments.filter(x=>x.post_id===p.id).map(x=><div className="comment" key={x.id}><p>{x.body}</p><small>{new Date(x.created_at).toLocaleString()}</small></div>)}<div className="commentform"><input placeholder="写下你的评论…" value={commentDrafts[p.id]||""} onChange={e=>setCommentDrafts(v=>({...v,[p.id]:e.target.value}))}/><button onClick={()=>addComment(p.id)}>评论</button></div></div></article>)}
     </section>
     <section className="panel account"><h2>{user?"已登录":"登录 / 注册"}</h2>{!user&&<><div className="switch"><button onClick={()=>setAuthMode("login")}>登录</button><button onClick={()=>setAuthMode("signup")}>注册</button></div><input type="email" placeholder="邮箱地址" value={email} onChange={e=>setEmail(e.target.value)}/><input type="password" placeholder="密码" value={password} onChange={e=>setPassword(e.target.value)}/><button onClick={auth}>{authMode==="login"?"登录":"创建账号"}</button></>}</section>
     {message&&<div className="message" onClick={()=>setMessage("")}>{message}　×</div>}
