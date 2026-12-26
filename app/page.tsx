@@ -53,31 +53,55 @@ export default function Home() {
   },[]);
   function changeTheme(t:string){setTheme(t);localStorage.setItem("tongren-theme",t);}
   async function auth(){
-    if(!supabase) return setMessage("网站后台还未连接：请先配置 Supabase。");
+    if(!supabase) return setMessage("网站后台尚未连接，请检查 Netlify 环境变量。");
+    if(!email.trim() || !password) return setMessage("请输入邮箱和密码。");
+    if(password.length < 6) return setMessage("密码至少需要 6 位。");
     const result = authMode==="login"
-      ? await supabase.auth.signInWithPassword({email,password})
-      : await supabase.auth.signUp({email,password});
-    setMessage(result.error?.message || (authMode==="login"?"登录成功":"注册成功，请查看邮箱确认邮件"));
-    if(result.data.user) setUser(result.data.user);
+      ? await supabase.auth.signInWithPassword({email:email.trim(),password})
+      : await supabase.auth.signUp({email:email.trim(),password});
+    if(result.error) {
+      setUser(null);
+      setMessage((authMode==="login"?"登录失败：":"注册失败：")+result.error.message);
+      return;
+    }
+    // 只有 Supabase 确实签发了 session，才算登录成功。
+    // 注册若要求邮箱确认，data.user 存在但 session 为空，不能当作已登录。
+    const sessionUser = result.data.session?.user ?? null;
+    setUser(sessionUser);
+    if(sessionUser) {
+      setMessage(authMode==="login"?"登录成功，现在可以发帖了。":"注册并登录成功，现在可以发帖了。");
+    } else {
+      setMessage("注册已提交。请先到邮箱点击确认链接，再回来登录后发帖。");
+    }
   }
   async function publish(){
     if(publishing) return;
     if(!supabase) return setMessage("论坛后台尚未连接，请检查 Netlify 环境变量。");
-    if(!user) { setAuthMode("login"); setMessage("请先在页面下方登录账号，登录后即可发布帖子。"); return; }
     if(!title.trim() || !body.trim()) return setMessage("请填写帖子标题和正文后再发布。");
     if(image && !image.type.startsWith("image/")) return setMessage("请选择图片文件。");
     if(image && image.size > 5 * 1024 * 1024) return setMessage("图片不能超过 5MB，请压缩后再上传。");
     setPublishing(true);
     try {
+      // 每次发布前向 Supabase 重新确认真实登录会话，避免把未确认邮箱的注册用户误判为已登录。
+      const {data:sessionData,error:sessionError} = await supabase.auth.getSession();
+      if(sessionError) throw new Error("无法读取登录状态："+sessionError.message);
+      const activeUser = sessionData.session?.user ?? null;
+      setUser(activeUser);
+      if(!activeUser) {
+        setAuthMode("login");
+        throw new Error("当前没有有效登录会话。请先登录；如果刚注册，请先到邮箱确认账号。");
+      }
       let image_url: string | null = null;
       if(image){
         const safeName = image.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-        const path = `${user.id}/${Date.now()}-${safeName}`;
-        const up = await supabase.storage.from("post-images").upload(path,image,{upsert:false, contentType:image.type || undefined});
+        const path = `${activeUser.id}/${Date.now()}-${safeName}`;
+        const up = await supabase.storage.from("post-images").upload(path,image,{upsert:false,contentType:image.type || undefined});
         if(up.error) throw new Error("图片上传失败："+up.error.message);
         image_url = supabase.storage.from("post-images").getPublicUrl(path).data.publicUrl;
       }
-      const {error} = await supabase.from("posts").insert({title:title.trim(),body:body.trim(),category:newCategory,image_url,user_id:user.id});
+      const {error} = await supabase.from("posts").insert({
+        title:title.trim(),body:body.trim(),category:newCategory,image_url,user_id:activeUser.id
+      });
       if(error) throw new Error("帖子发布失败："+error.message);
       setTitle("");setBody("");setImage(null);setShowEditor(false);setMessage("发布成功！");
       await loadPosts();
