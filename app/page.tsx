@@ -24,6 +24,7 @@ export default function Home() {
   const [body,setBody] = useState("");
   const [newCategory,setNewCategory] = useState("同人创作");
   const [image,setImage] = useState<File|null>(null);
+  const [publishing,setPublishing] = useState(false);
   const [message,setMessage] = useState("");
   const [showEditor,setShowEditor] = useState(false);
   const categories = ["全部","同人创作","作品讨论","角色交流","图片分享","闲聊"];
@@ -60,17 +61,31 @@ export default function Home() {
     if(result.data.user) setUser(result.data.user);
   }
   async function publish(){
-    if(!supabase || !user) return setMessage("请先登录后发布。");
-    if(!title.trim() || !body.trim()) return setMessage("请填写标题和正文。");
-    let image_url = null;
-    if(image){
-      const path = `${user.id}/${Date.now()}-${image.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-      const up = await supabase.storage.from("post-images").upload(path,image,{upsert:false, contentType:image.type || undefined});
-      if(up.error) return setMessage("图片上传失败："+up.error.message);
-      image_url = supabase.storage.from("post-images").getPublicUrl(path).data.publicUrl;
+    if(publishing) return;
+    if(!supabase) return setMessage("论坛后台尚未连接，请检查 Netlify 环境变量。");
+    if(!user) { setAuthMode("login"); setMessage("请先在页面下方登录账号，登录后即可发布帖子。"); return; }
+    if(!title.trim() || !body.trim()) return setMessage("请填写帖子标题和正文后再发布。");
+    if(image && !image.type.startsWith("image/")) return setMessage("请选择图片文件。");
+    if(image && image.size > 5 * 1024 * 1024) return setMessage("图片不能超过 5MB，请压缩后再上传。");
+    setPublishing(true);
+    try {
+      let image_url: string | null = null;
+      if(image){
+        const safeName = image.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+        const path = `${user.id}/${Date.now()}-${safeName}`;
+        const up = await supabase.storage.from("post-images").upload(path,image,{upsert:false, contentType:image.type || undefined});
+        if(up.error) throw new Error("图片上传失败："+up.error.message);
+        image_url = supabase.storage.from("post-images").getPublicUrl(path).data.publicUrl;
+      }
+      const {error} = await supabase.from("posts").insert({title:title.trim(),body:body.trim(),category:newCategory,image_url,user_id:user.id});
+      if(error) throw new Error("帖子发布失败："+error.message);
+      setTitle("");setBody("");setImage(null);setShowEditor(false);setMessage("发布成功！");
+      await loadPosts();
+    } catch(err) {
+      setMessage(err instanceof Error ? err.message : "发布时发生未知错误，请稍后重试。");
+    } finally {
+      setPublishing(false);
     }
-    const {error} = await supabase.from("posts").insert({title,body,category:newCategory,image_url,user_id:user.id});
-    if(error) setMessage(error.message); else {setTitle("");setBody("");setImage(null);setShowEditor(false);setMessage("发布成功！");loadPosts();}
   }
   const visible = useMemo(()=>posts.filter(p=>(category==="全部"||p.category===category)&&(`${p.title} ${p.body}`).toLowerCase().includes(search.toLowerCase())),[posts,category,search]);
   return <main data-theme={theme}>
@@ -81,7 +96,7 @@ export default function Home() {
     <section className="toolbar"><input placeholder="搜索帖子、作品或角色…" value={search} onChange={e=>setSearch(e.target.value)}/><button onClick={()=>setShowEditor(!showEditor)}>＋ 发布新帖</button></section>
     <nav className="cats">{categories.map(c=><button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</nav>
     {!supabase && <div className="notice">网站页面已经准备好，账号和帖子功能需要连接在线数据库后才能启用。</div>}
-    {showEditor && <section className="panel editor"><h2>发布新帖</h2><input placeholder="帖子标题" value={title} onChange={e=>setTitle(e.target.value)}/><select value={newCategory} onChange={e=>setNewCategory(e.target.value)}>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select><textarea placeholder="写下你想分享的内容…" value={body} onChange={e=>setBody(e.target.value)}/><label className="file">添加图片 <input type="file" accept="image/*" onChange={e=>setImage(e.target.files?.[0]||null)}/></label><button onClick={publish}>发布</button></section>}
+    {showEditor && <section className="panel editor"><h2>发布新帖</h2><input placeholder="帖子标题" value={title} onChange={e=>setTitle(e.target.value)}/><select value={newCategory} onChange={e=>setNewCategory(e.target.value)}>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select><textarea placeholder="写下你想分享的内容…" value={body} onChange={e=>setBody(e.target.value)}/><label className="file">添加图片 <input type="file" accept="image/*" onChange={e=>setImage(e.target.files?.[0]||null)}/></label><button onClick={publish} disabled={publishing}>{publishing?"正在发布…":"确认发布"}</button><small>{user?"登录状态正常，可以发布。":"请先登录账号再发布。"}{image?` 已选择图片：${image.name}`:""}</small></section>}
     <section className="feed"><div className="feedhead"><h2>最新帖子</h2><span>{visible.length} 篇内容</span></div>
       {visible.length===0?<div className="empty">{supabase?"暂时还没有帖子，来发布第一篇吧。":"论坛首页预览：连接数据库后，这里会显示大家发布的帖子。"}</div>:visible.map(p=><article className="post" key={p.id}><div className="meta">{p.category} · {new Date(p.created_at).toLocaleString()}</div><h3>{p.title}</h3><p>{p.body}</p>{p.image_url&&<img className="postimg" src={p.image_url} alt="帖子图片"/>}<div className="meta">作者 ID：{p.user_id.slice(0,8)}</div><div className="comments"><b>评论（{comments.filter(x=>x.post_id===p.id).length}）</b>{comments.filter(x=>x.post_id===p.id).map(x=><div className="comment" key={x.id}><p>{x.body}</p><small>{new Date(x.created_at).toLocaleString()}</small></div>)}<div className="commentform"><input placeholder="写下你的评论…" value={commentDrafts[p.id]||""} onChange={e=>setCommentDrafts(v=>({...v,[p.id]:e.target.value}))}/><button onClick={()=>addComment(p.id)}>评论</button></div></div></article>)}
     </section>
