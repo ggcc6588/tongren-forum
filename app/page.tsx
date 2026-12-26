@@ -65,7 +65,7 @@ export default function Home() {
     let image_url = null;
     if(image){
       const path = `${user.id}/${Date.now()}-${image.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-      const up = await supabase.storage.from("post-images").upload(path,image,{upsert:true});
+      const up = await supabase.storage.from("post-images").upload(path,image,{upsert:false, contentType:image.type || undefined});
       if(up.error) return setMessage("图片上传失败："+up.error.message);
       image_url = supabase.storage.from("post-images").getPublicUrl(path).data.publicUrl;
     }
