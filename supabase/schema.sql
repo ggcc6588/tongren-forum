@@ -45,3 +45,15 @@ create policy "Public can view post images" on storage.objects for select using 
 drop policy if exists "Logged-in users can upload post images" on storage.objects;
 create policy "Logged-in users can upload post images" on storage.objects for insert to authenticated
 with check (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 常用查询索引，避免帖子和评论增多后查询变慢
+create index if not exists posts_created_at_idx on public.posts (created_at desc);
+create index if not exists posts_category_created_at_idx on public.posts (category, created_at desc);
+create index if not exists comments_post_id_created_at_idx on public.comments (post_id, created_at asc);
+
+-- 明确授予前端角色所需的表和自增序列权限；行级安全策略仍负责限制具体数据
+grant usage on schema public to anon, authenticated;
+grant select on public.posts, public.comments to anon, authenticated;
+grant insert, update, delete on public.posts to authenticated;
+grant insert, delete on public.comments to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
