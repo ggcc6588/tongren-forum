@@ -23,18 +23,18 @@ alter table public.comments enable row level security;
 drop policy if exists "Anyone can read posts" on public.posts;
 create policy "Anyone can read posts" on public.posts for select using (true);
 drop policy if exists "Logged-in users can publish" on public.posts;
-create policy "Logged-in users can publish" on public.posts for insert to authenticated with check (auth.uid() = user_id);
+create policy "Logged-in users can publish" on public.posts for insert to authenticated with check (auth.uid() is not null and auth.uid() = user_id);
 drop policy if exists "Authors can update own posts" on public.posts;
-create policy "Authors can update own posts" on public.posts for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "Authors can update own posts" on public.posts for update to authenticated using (auth.uid() is not null and auth.uid() = user_id) with check (auth.uid() is not null and auth.uid() = user_id);
 drop policy if exists "Authors can delete own posts" on public.posts;
-create policy "Authors can delete own posts" on public.posts for delete to authenticated using (auth.uid() = user_id);
+create policy "Authors can delete own posts" on public.posts for delete to authenticated using (auth.uid() is not null and auth.uid() = user_id);
 
 drop policy if exists "Anyone can read comments" on public.comments;
 create policy "Anyone can read comments" on public.comments for select using (true);
 drop policy if exists "Logged-in users can comment" on public.comments;
-create policy "Logged-in users can comment" on public.comments for insert to authenticated with check (auth.uid() = user_id);
+create policy "Logged-in users can comment" on public.comments for insert to authenticated with check (auth.uid() is not null and auth.uid() = user_id);
 drop policy if exists "Authors can delete own comments" on public.comments;
-create policy "Authors can delete own comments" on public.comments for delete to authenticated using (auth.uid() = user_id);
+create policy "Authors can delete own comments" on public.comments for delete to authenticated using (auth.uid() is not null and auth.uid() = user_id);
 
 insert into storage.buckets (id,name,public)
 values ('post-images','post-images',true)
