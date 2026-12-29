@@ -213,3 +213,15 @@ main[data-view="messages"] footer{display:none}
 .signup-terms-modal ol{padding-left:22px}
 .signup-terms-accept{width:100%;margin-top:12px;border:0;border-radius:9px;background:var(--accent);color:white;font-weight:600;padding:12px 18px}
 @media(max-width:600px){.signup-terms-backdrop{padding:12px}.signup-terms-modal{max-height:86dvh;padding:19px 16px;border-radius:12px}}
+
+
+.dm-compose-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px 0}
+.dm-compose-tools button,.dm-file-button{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:18px;padding:7px 11px;font-size:13px;cursor:pointer}
+.dm-file-button{display:inline-flex;align-items:center}
+.dm-file-button input{display:none}
+.dm-compose-tools small{color:var(--accent);font-size:12px}
+.dm-emoji-picker{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:10px 12px;border-top:1px solid var(--line)}
+.dm-emoji-picker button{border:0;background:transparent;font-size:23px;padding:5px;border-radius:8px}
+.dm-emoji-picker button:active{background:var(--line)}
+.dm-attachment-image{display:block;max-width:min(240px,65vw);max-height:280px;object-fit:contain;border-radius:10px}
+.chat-bubble audio{display:block;max-width:240px;width:100%}
