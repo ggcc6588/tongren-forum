@@ -285,3 +285,43 @@ main[data-view="messages"] footer{display:none}
 .dm-forward-list label{display:flex;align-items:center;gap:10px;padding:7px}
 .dm-forward-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:650px){.dm-context-backdrop{align-items:flex-end;padding:12px}.dm-context-menu,.dm-forward-panel{border-radius:16px 16px 10px 10px}.dm-batch-toolbar{padding:8px}.dm-batch-toolbar button{padding:7px 10px}}
+
+
+/* Mobile chat usability and WeChat-style forwarding */
+.signup-terms-modal{position:relative}
+.signup-terms-close{position:sticky;top:0;float:right;z-index:2;width:36px;height:36px;min-width:36px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel2);color:var(--fg);font-size:25px;line-height:1;cursor:pointer}
+.signup-terms-modal h2{padding-right:42px}
+.dm-forward-card{display:flex;flex-direction:column;gap:5px;min-width:170px;max-width:min(260px,65vw);padding:10px 12px;border:0;border-left:3px solid var(--accent);border-radius:8px;background:var(--panel2);color:var(--fg);text-align:left;white-space:normal}
+.dm-forward-card>small{font-size:11px;color:var(--muted)}
+.dm-forward-card>span{font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dm-merged-card{cursor:pointer}
+.dm-forward-mode{display:flex;gap:8px;padding:4px 4px 10px}
+.dm-forward-mode button{flex:1;border:1px solid var(--line);border-radius:18px;background:var(--panel2);color:var(--fg);padding:8px 6px;font-size:12px}
+.dm-forward-mode button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dm-history-items{max-height:55dvh;overflow:auto;overscroll-behavior:contain;padding:4px 8px}
+.dm-history-items>div{padding:8px 0;border-bottom:1px solid var(--line)}
+.dm-history-items small{color:var(--muted);font-size:11px}
+.dm-history-items p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+@media(max-width:650px){
+ .signup-terms-backdrop{align-items:center;padding:8px}
+ .signup-terms-modal{width:100%;max-height:calc(100dvh - 16px);padding:16px 14px calc(18px + env(safe-area-inset-bottom));border-radius:14px}
+ .signup-terms-modal h2{font-size:18px}
+ .signup-terms-modal p,.signup-terms-modal li{font-size:13px;line-height:1.65}
+ .signup-terms-close{position:sticky;top:0;margin:-3px -3px 4px 8px}
+ .dm-chat-screen{height:calc(100dvh - 150px);min-height:360px;display:flex;flex-direction:column;overflow:hidden}
+ .dm-chat-header{flex:0 0 auto;gap:6px;padding:8px}
+ .dm-chat-header>div{min-width:0}
+ .dm-chat-header>div b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .dm-chat-header .dm-export-button{font-size:10px;padding:6px 7px;white-space:nowrap}
+ .dm-chat-messages{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .dm-compose{flex:0 0 auto;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ .dm-compose textarea{min-height:42px;max-height:110px}
+ .dm-compose-tools{flex:0 0 auto;padding-bottom:4px;gap:6px}
+ .dm-compose-tools .dm-voice-hold{min-height:40px;touch-action:manipulation}
+ .dm-context-backdrop{align-items:flex-end;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+ .dm-context-menu,.dm-forward-panel{width:100%;max-width:none;max-height:82dvh;border-radius:18px 18px 12px 12px;padding:14px}
+ .dm-context-menu button{min-height:46px;font-size:15px}
+ .dm-forward-list{max-height:42dvh}
+ .dm-forward-list label{min-height:42px}
+ .dm-batch-toolbar{position:sticky;top:0;z-index:4}
+}
