@@ -18,11 +18,11 @@ begin
   if requested_username is null then
     requested_username := split_part(coalesce(new.email,''), '@', 1);
   end if;
-  insert into public.profiles(id, username, display_name)
+  insert into public.profiles as existing_profile(id, username, display_name)
   values(new.id, requested_username, coalesce(nullif(trim(new.raw_user_meta_data->>'display_name'), ''), requested_username))
   on conflict(id) do update
-    set username = coalesce(public.profiles.username, excluded.username),
-        display_name = coalesce(public.profiles.display_name, excluded.display_name);
+    set username = coalesce(existing_profile.username, excluded.username),
+        display_name = coalesce(existing_profile.display_name, excluded.display_name);
   return new;
 end;
 $$;
