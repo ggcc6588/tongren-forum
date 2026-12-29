@@ -369,3 +369,6 @@ main[data-view="messages"] footer{display:none}
   .dm-compose-tools{gap:5px;padding-left:7px;padding-right:7px;}
   .dm-compose-tools>button,.dm-compose-tools .dm-file-button{padding:6px 8px;font-size:12px;}
 }
+
+/* Long-form post editor: readable counter and comfortable writing area. */
+.composer .post-body-field{display:block}.composer .post-body-field textarea{width:100%;min-height:280px;resize:vertical;line-height:1.8;padding:14px;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px}.composer .body-counter{display:block;text-align:right;color:var(--muted);font-size:12px;margin-top:6px}.composer .post-body-field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
