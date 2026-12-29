@@ -16,3 +16,37 @@ create policy "posts owner update" on public.posts
 
 grant select on public.posts to anon, authenticated;
 grant update on public.posts to authenticated;
+
+-- Also hide related discussion, tags and likes for private works.
+drop policy if exists "comments readable" on public.comments;
+create policy "comments readable" on public.comments
+  for select
+  using (
+    exists (
+      select 1 from public.posts p
+      where p.id = comments.post_id
+        and (p.is_private = false or auth.uid() = p.user_id)
+    )
+  );
+
+drop policy if exists "post tags readable" on public.post_tags;
+create policy "post tags readable" on public.post_tags
+  for select
+  using (
+    exists (
+      select 1 from public.posts p
+      where p.id = post_tags.post_id
+        and (p.is_private = false or auth.uid() = p.user_id)
+    )
+  );
+
+drop policy if exists "likes visible to signed in users" on public.post_likes;
+create policy "likes visible to signed in users" on public.post_likes
+  for select to authenticated
+  using (
+    exists (
+      select 1 from public.posts p
+      where p.id = post_likes.post_id
+        and (p.is_private = false or auth.uid() = p.user_id)
+    )
+  );
