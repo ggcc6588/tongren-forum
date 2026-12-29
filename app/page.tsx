@@ -1,131 +1,44 @@
- "use client";
-import { useEffect, useMemo, useState } from "react";
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
-
-type Post = { id: number; title: string; body: string; category: string; image_url?: string | null; created_at: string; user_id: string };
-type Comment = { id: number; post_id: number; body: string; created_at: string; user_id: string };
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-let supabase: SupabaseClient | null = null;
-if (url && key) supabase = createClient(url, key);
-
-export default function Home() {
-  const [theme,setTheme] = useState("light");
-  const [user,setUser] = useState<any>(null);
-  const [posts,setPosts] = useState<Post[]>([]);
-  const [comments,setComments] = useState<Comment[]>([]);
-  const [commentDrafts,setCommentDrafts] = useState<Record<number,string>>({});
-  const [category,setCategory] = useState("全部");
-  const [search,setSearch] = useState("");
-  const [email,setEmail] = useState("");
-  const [password,setPassword] = useState("");
-  const [authMode,setAuthMode] = useState("login");
-  const [title,setTitle] = useState("");
-  const [body,setBody] = useState("");
-  const [newCategory,setNewCategory] = useState("同人创作");
-  const [image,setImage] = useState<File|null>(null);
-  const [publishing,setPublishing] = useState(false);
-  const [message,setMessage] = useState("");
-  const [showEditor,setShowEditor] = useState(false);
-  const categories = ["全部","同人创作","作品讨论","角色交流","图片分享","闲聊"];
-  async function loadPosts() {
-    if (!supabase) return;
-    const {data,error} = await supabase.from("posts").select("*").order("created_at",{ascending:false});
-    if (error) setMessage(error.message); else setPosts((data||[]) as Post[]);
-    const result = await supabase.from("comments").select("*").order("created_at",{ascending:true});
-    if (!result.error) setComments((result.data||[]) as Comment[]);
-  }
-  async function addComment(postId:number) {
-    const content = (commentDrafts[postId]||"").trim();
-    if (!supabase || !user) return setMessage("请先登录后发表评论。");
-    if (!content) return setMessage("评论内容不能为空。");
-    const {error} = await supabase.from("comments").insert({post_id:postId,body:content,user_id:user.id});
-    if (error) setMessage("评论失败："+error.message);
-    else { setCommentDrafts(v=>({...v,[postId]:""})); setMessage("评论成功！"); loadPosts(); }
-  }
-  useEffect(()=>{
-    const saved = localStorage.getItem("tongren-theme");
-    if(saved) setTheme(saved);
-    if(!supabase) return;
-    supabase.auth.getSession().then(({data})=>setUser(data.session?.user||null));
-    const {data:{subscription}} = supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user||null));
-    loadPosts(); return ()=>subscription.unsubscribe();
-  },[]);
-  function changeTheme(t:string){setTheme(t);localStorage.setItem("tongren-theme",t);}
-  async function auth(){
-    if(!supabase) return setMessage("网站后台尚未连接，请检查 Netlify 环境变量。");
-    if(!email.trim() || !password) return setMessage("请输入邮箱和密码。");
-    if(password.length < 6) return setMessage("密码至少需要 6 位。");
-    const result = authMode==="login"
-      ? await supabase.auth.signInWithPassword({email:email.trim(),password})
-      : await supabase.auth.signUp({email:email.trim(),password});
-    if(result.error) {
-      setUser(null);
-      setMessage((authMode==="login"?"登录失败：":"注册失败：")+result.error.message);
-      return;
-    }
-    // 只有 Supabase 确实签发了 session，才算登录成功。
-    // 注册若要求邮箱确认，data.user 存在但 session 为空，不能当作已登录。
-    const sessionUser = result.data.session?.user ?? null;
-    setUser(sessionUser);
-    if(sessionUser) {
-      setMessage(authMode==="login"?"登录成功，现在可以发帖了。":"注册并登录成功，现在可以发帖了。");
-    } else {
-      setMessage("注册已提交。请先到邮箱点击确认链接，再回来登录后发帖。");
-    }
-  }
-  async function publish(){
-    if(publishing) return;
-    if(!supabase) return setMessage("论坛后台尚未连接，请检查 Netlify 环境变量。");
-    if(!title.trim() || !body.trim()) return setMessage("请填写帖子标题和正文后再发布。");
-    if(image && !image.type.startsWith("image/")) return setMessage("请选择图片文件。");
-    if(image && image.size > 5 * 1024 * 1024) return setMessage("图片不能超过 5MB，请压缩后再上传。");
-    setPublishing(true);
-    try {
-      // 每次发布前向 Supabase 重新确认真实登录会话，避免把未确认邮箱的注册用户误判为已登录。
-      const {data:sessionData,error:sessionError} = await supabase.auth.getSession();
-      if(sessionError) throw new Error("无法读取登录状态："+sessionError.message);
-      const activeUser = sessionData.session?.user ?? null;
-      setUser(activeUser);
-      if(!activeUser) {
-        setAuthMode("login");
-        throw new Error("当前没有有效登录会话。请先登录；如果刚注册，请先到邮箱确认账号。");
-      }
-      let image_url: string | null = null;
-      if(image){
-        const safeName = image.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-        const path = `${activeUser.id}/${Date.now()}-${safeName}`;
-        const up = await supabase.storage.from("post-images").upload(path,image,{upsert:false,contentType:image.type || undefined});
-        if(up.error) throw new Error("图片上传失败："+up.error.message);
-        image_url = supabase.storage.from("post-images").getPublicUrl(path).data.publicUrl;
-      }
-      const {error} = await supabase.from("posts").insert({
-        title:title.trim(),body:body.trim(),category:newCategory,image_url,user_id:activeUser.id
-      });
-      if(error) throw new Error("帖子发布失败："+error.message);
-      setTitle("");setBody("");setImage(null);setShowEditor(false);setMessage("发布成功！");
-      await loadPosts();
-    } catch(err) {
-      setMessage(err instanceof Error ? err.message : "发布时发生未知错误，请稍后重试。");
-    } finally {
-      setPublishing(false);
-    }
-  }
-  const visible = useMemo(()=>posts.filter(p=>(category==="全部"||p.category===category)&&(`${p.title} ${p.body}`).toLowerCase().includes(search.toLowerCase())),[posts,category,search]);
-  return <main data-theme={theme}>
-    <header className="top"><div className="brand"><span className="mark">同</span><div><b>同人论坛</b><small>和喜欢同一部作品的人相遇</small></div></div>
-      <div className="tools"><select aria-label="主题" value={theme} onChange={e=>changeTheme(e.target.value)}><option value="light">浅色模式</option><option value="blue">蓝色模式</option><option value="dark">夜间模式</option></select>{user?<button className="plain" onClick={()=>supabase?.auth.signOut()}>退出登录</button>:<span className="muted">未登录</span>}</div>
-    </header>
-    <section className="intro"><h1>同好相聚，分享热爱。</h1><p>分享创作、讨论角色、发现新的同好。</p></section>
-    <section className="toolbar"><input placeholder="搜索帖子、作品或角色…" value={search} onChange={e=>setSearch(e.target.value)}/><button onClick={()=>setShowEditor(!showEditor)}>＋ 发布新帖</button></section>
-    <nav className="cats">{categories.map(c=><button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</nav>
-    {!supabase && <div className="notice">网站页面已经准备好，账号和帖子功能需要连接在线数据库后才能启用。</div>}
-    {showEditor && <section className="panel editor"><h2>发布新帖</h2><input placeholder="帖子标题" value={title} onChange={e=>setTitle(e.target.value)}/><select value={newCategory} onChange={e=>setNewCategory(e.target.value)}>{categories.slice(1).map(c=><option key={c}>{c}</option>)}</select><textarea placeholder="写下你想分享的内容…" value={body} onChange={e=>setBody(e.target.value)}/><label className="file">添加图片 <input type="file" accept="image/*" onChange={e=>setImage(e.target.files?.[0]||null)}/></label><button onClick={publish} disabled={publishing}>{publishing?"正在发布…":"确认发布"}</button><small>{user?"登录状态正常，可以发布。":"请先登录账号再发布。"}{image?` 已选择图片：${image.name}`:""}</small></section>}
-    <section className="feed"><div className="feedhead"><h2>最新帖子</h2><span>{visible.length} 篇内容</span></div>
-      {visible.length===0?<div className="empty">{supabase?"暂时还没有帖子，来发布第一篇吧。":"论坛首页预览：连接数据库后，这里会显示大家发布的帖子。"}</div>:visible.map(p=><article className="post" key={p.id}><div className="meta">{p.category} · {new Date(p.created_at).toLocaleString()}</div><h3>{p.title}</h3><p>{p.body}</p>{p.image_url&&<img className="postimg" src={p.image_url} alt="帖子图片"/>}<div className="meta">作者 ID：{p.user_id.slice(0,8)}</div><div className="comments"><b>评论（{comments.filter(x=>x.post_id===p.id).length}）</b>{comments.filter(x=>x.post_id===p.id).map(x=><div className="comment" key={x.id}><p>{x.body}</p><small>{new Date(x.created_at).toLocaleString()}</small></div>)}<div className="commentform"><input placeholder="写下你的评论…" value={commentDrafts[p.id]||""} onChange={e=>setCommentDrafts(v=>({...v,[p.id]:e.target.value}))}/><button onClick={()=>addComment(p.id)}>评论</button></div></div></article>)}
-    </section>
-    <section className="panel account"><h2>{user?"已登录":"登录 / 注册"}</h2>{!user&&<><div className="switch"><button onClick={()=>setAuthMode("login")}>登录</button><button onClick={()=>setAuthMode("signup")}>注册</button></div><input type="email" placeholder="邮箱地址" value={email} onChange={e=>setEmail(e.target.value)}/><input type="password" placeholder="密码" value={password} onChange={e=>setPassword(e.target.value)}/><button onClick={auth}>{authMode==="login"?"登录":"创建账号"}</button></>}</section>
-    {message&&<div className="message" onClick={()=>setMessage("")}>{message}　×</div>}
-    <footer>同人论坛 · 分享喜欢的作品，遇见志同道合的人。</footer>
-  </main>;
+"use client";
+import {useEffect,useMemo,useState} from "react";
+import {createClient,SupabaseClient} from "@supabase/supabase-js";
+const url=process.env.NEXT_PUBLIC_SUPABASE_URL||"", key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
+const db:SupabaseClient|null=url&&key?createClient(url,key):null;
+const boards=["全部","同人文","同人图","讨论","站务"], ratings=["全年龄","R15"], warnings=["角色死亡","刀","OOC","暴力","成人主题","剧透"];
+const themes=[["dark","暗色"],["light","白色"],["red","红色"],["orange","橙色"]];
+export default function Home(){
+ const [theme,setTheme]=useState("dark"),[user,setUser]=useState<any>(null),[posts,setPosts]=useState<any[]>([]),[comments,setComments]=useState<any[]>([]);
+ const [board,setBoard]=useState("全部"),[search,setSearch]=useState(""),[notice,setNotice]=useState("");
+ const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[authMode,setAuthMode]=useState("login");
+ const [showComposer,setShowComposer]=useState(false),[title,setTitle]=useState(""),[body,setBody]=useState(""),[category,setCategory]=useState("同人文");
+ const [fandom,setFandom]=useState(""),[rating,setRating]=useState("全年龄"),[selectedWarnings,setSelectedWarnings]=useState<string[]>([]),[image,setImage]=useState<File|null>(null);
+ const [drafts,setDrafts]=useState<Record<number,string>>({}),[blocked,setBlocked]=useState<string[]>([]),[showSettings,setShowSettings]=useState(false);
+ const [showMessages,setShowMessages]=useState(false),[recipient,setRecipient]=useState(""),[messageBody,setMessageBody]=useState(""),[messages,setMessages]=useState<any[]>([]),[busy,setBusy]=useState(false);
+ async function load(){if(!db)return;const p=await db.from("posts").select("*,post_tags(tag:tags(name,group_name))").order("created_at",{ascending:false}).limit(80);if(!p.error)setPosts(p.data||[]);const c=await db.from("comments").select("*").order("created_at").limit(500);if(!c.error)setComments(c.data||[]);}
+ useEffect(()=>{const t=localStorage.getItem("tongren-theme");if(t&&themes.some(x=>x[0]===t))setTheme(t);if(!db)return;db.auth.getSession().then(({data})=>{setUser(data.session?.user||null);if(data.session?.user)loadBlocks(data.session.user.id);});const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>{setUser(s?.user||null);if(s?.user)loadBlocks(s.user.id);else setBlocked([]);});load();return()=>subscription.unsubscribe();},[]);
+ async function loadBlocks(id:string){if(!db)return;const r=await db.from("user_tag_blocks").select("tag_name").eq("user_id",id);if(!r.error)setBlocked((r.data||[]).map((x:any)=>x.tag_name));}
+ function setThemeNow(t:string){setTheme(t);localStorage.setItem("tongren-theme",t);}
+ async function auth(){if(!db)return setNotice("后台尚未连接，请先配置 Supabase。");if(!email.trim()||password.length<6)return setNotice("请输入邮箱和至少 6 位密码。");const r=authMode==="login"?await db.auth.signInWithPassword({email:email.trim(),password}):await db.auth.signUp({email:email.trim(),password});if(r.error)return setNotice(r.error.message);if(r.data.session){setUser(r.data.session.user);setNotice("登录成功。");}else setNotice("注册申请已提交，请到邮箱确认后再登录。");}
+ async function publish(){if(!db||!user)return setNotice("请先登录。");if(!title.trim()||!body.trim())return setNotice("标题和正文不能为空。");if((category==="同人文"||category==="同人图")&&!fandom.trim())return setNotice("同人文和同人图必须填写原作标签。");if(category==="同人图"&&!image)return setNotice("同人图版块必须上传图片。");if(image&&(image.size>2097152||!["image/jpeg","image/png","image/webp","image/gif"].includes(image.type)))return setNotice("图片格式需为 JPG/PNG/WEBP/GIF，且不超过 2MB。");setBusy(true);try{let imageUrl:string|null=null;if(image){const path=user.id+"/"+Date.now()+"-"+image.name.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await db.storage.from("post-images").upload(path,image,{upsert:false,contentType:image.type});if(up.error)throw up.error;imageUrl=db.storage.from("post-images").getPublicUrl(path).data.publicUrl;}const tags=[...(fandom.trim()?[fandom.trim()]:[]),...((category==="同人文"||category==="同人图")?[rating]:[]),...selectedWarnings];const r=await db.rpc("create_post_with_tags",{p_title:title.trim(),p_body:body.trim(),p_category:category,p_image_url:imageUrl,p_tag_names:tags});if(r.error)throw r.error;setTitle("");setBody("");setFandom("");setRating("全年龄");setSelectedWarnings([]);setImage(null);setShowComposer(false);setNotice("发布成功！");await load();}catch(e:any){setNotice("发布失败："+(e.message||"请稍后重试"));}finally{setBusy(false);}}
+ async function comment(id:number){if(!db||!user)return setNotice("请登录后评论。");const text=(drafts[id]||"").trim();if(!text)return;const r=await db.from("comments").insert({post_id:id,user_id:user.id,body:text});if(r.error)setNotice(r.error.message);else{setDrafts(v=>({...v,[id]:""}));await load();}}
+ async function follow(id:string){if(!db||!user)return setNotice("请先登录。");if(id===user.id)return;const old=await db.from("follows").select("follower_id").eq("follower_id",user.id).eq("following_id",id).maybeSingle();const r=old.data?await db.from("follows").delete().eq("follower_id",user.id).eq("following_id",id):await db.from("follows").insert({follower_id:user.id,following_id:id});setNotice(r.error?r.error.message:(old.data?"已取消关注":"已关注"));}
+ async function report(type:string,id:string|number){if(!db||!user)return setNotice("请先登录后举报。");const reason=window.prompt("请填写举报原因");if(!reason?.trim())return;const r=await db.from("reports").insert({reporter_id:user.id,target_type:type,target_id:String(id),reason:reason.trim()});setNotice(r.error?r.error.message:"举报已提交。");}
+ async function saveBlocks(){if(!db||!user)return;const d=await db.from("user_tag_blocks").delete().eq("user_id",user.id);if(d.error)return setNotice(d.error.message);if(blocked.length){const r=await db.from("user_tag_blocks").insert(blocked.map(tag_name=>({user_id:user.id,tag_name})));if(r.error)return setNotice(r.error.message);}setNotice("屏蔽设置已保存。");setShowSettings(false);}
+ async function loadMessages(){if(!db||!user)return;const r=await db.from("messages").select("*").or("sender_id.eq."+user.id+",recipient_id.eq."+user.id).order("created_at",{ascending:false}).limit(100);if(!r.error)setMessages(r.data||[]);}
+ async function sendMessage(){if(!db||!user)return setNotice("请先登录。");if(!recipient.trim()||!messageBody.trim())return setNotice("请填写收件人用户 ID 和私信内容。");const r=await db.from("messages").insert({sender_id:user.id,recipient_id:recipient.trim(),body:messageBody.trim()});if(r.error)setNotice(r.error.message);else{setMessageBody("");setNotice("私信已发送。");loadMessages();}}
+ const visible=useMemo(()=>posts.filter(p=>{const tags=(p.post_tags||[]).map((x:any)=>x.tag?.name).filter(Boolean);return(board==="全部"||p.category===board)&&((p.title+" "+p.body+" "+tags.join(" ")).toLowerCase().includes(search.toLowerCase()))&&!tags.some((x:string)=>blocked.includes(x));}),[posts,board,search,blocked]);
+ return <main data-theme={theme}>
+ <header className="topbar"><a className="brand" href="#"><span className="brand-mark">同</span><span><b>同人网站</b><small>在故事与热爱之间相遇</small></span></a><div className="top-actions"><select value={theme} onChange={e=>setThemeNow(e.target.value)}>{themes.map(t=><option key={t[0]} value={t[0]}>{t[1]}主题</option>)}</select><button className="ghost" onClick={()=>setShowSettings(!showSettings)}>标签屏蔽</button>{user?<><button className="ghost" onClick={()=>{setShowMessages(!showMessages);loadMessages();}}>私信</button><button className="ghost" onClick={()=>db?.auth.signOut()}>退出</button></>:<a href="#account">登录 / 注册</a>}</div></header>
+ <div className="layout"><aside className="sidebar"><div className="side-title">论坛导航</div>{boards.map(b=><button key={b} className={board===b?"side-item selected":"side-item"} onClick={()=>setBoard(b)}>{b}</button>)}<div className="side-note"><b>同人 · 同好 · 同行</b><p>记录热爱，尊重创作，温柔相逢。</p></div></aside>
+ <section className="main-column"><section className="hero"><div className="eyebrow">WELCOME TO OUR FANDOM</div><h1>让喜欢的故事，<br/>在这里继续生长。</h1><p>同人文、同人图、角色讨论，以及每一次真诚的相遇。</p><button onClick={()=>setShowComposer(!showComposer)}>＋ 发布新内容</button></section>
+ <div className="toolbar"><input placeholder="搜索标题、正文或标签…" value={search} onChange={e=>setSearch(e.target.value)}/><span>{visible.length} 条内容</span></div><nav className="board-tabs">{boards.map(b=><button key={b} className={board===b?"active":""} onClick={()=>setBoard(b)}>{b}</button>)}</nav>
+ {!db&&<div className="notice">页面已就绪；连接 Supabase 后即可启用账号、发帖和互动。</div>}
+ {showComposer&&<section className="panel composer"><h2>发布内容</h2><div className="form-grid"><label>版块<select value={category} onChange={e=>setCategory(e.target.value)}>{boards.slice(1).map(b=><option key={b}>{b}</option>)}</select></label><label>标题<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="给这篇内容起个标题"/></label></div><label>正文<textarea value={body} onChange={e=>setBody(e.target.value)} placeholder="写下你想分享的故事或想法…"/></label>
+ {(category==="同人文"||category==="同人图")&&<div className="form-grid"><label>原作标签（必填）<input value={fandom} onChange={e=>setFandom(e.target.value)} placeholder="填写原作名称"/></label><label>分级（必选）<select value={rating} onChange={e=>setRating(e.target.value)}>{ratings.map(x=><option key={x}>{x}</option>)}</select></label></div>}
+ <div className="tag-picker"><b>预警标签</b>{warnings.map(w=><label key={w} className="check-tag"><input type="checkbox" checked={selectedWarnings.includes(w)} onChange={e=>setSelectedWarnings(v=>e.target.checked?[...v,w]:v.filter(x=>x!==w))}/>{w}</label>)}</div><label className="upload">上传图片（最大 2MB）<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e=>setImage(e.target.files?.[0]||null)}/></label><div className="form-actions"><button onClick={publish} disabled={busy}>{busy?"正在发布…":"发布"}</button><button className="ghost" onClick={()=>setShowComposer(false)}>取消</button></div></section>}
+ {showSettings&&<section className="panel"><h2>屏蔽不想看的标签</h2><div className="tag-picker">{[...warnings,...ratings].map(w=><label key={w} className="check-tag"><input type="checkbox" checked={blocked.includes(w)} onChange={e=>setBlocked(v=>e.target.checked?[...v,w]:v.filter(x=>x!==w))}/>{w}</label>)}</div><button onClick={saveBlocks}>保存设置</button></section>}
+ {showMessages&&<section className="panel"><h2>站内私信</h2><p className="muted">目前可使用对方用户 UUID 作为收件人。</p><input value={recipient} onChange={e=>setRecipient(e.target.value)} placeholder="收件人用户 ID"/><textarea value={messageBody} onChange={e=>setMessageBody(e.target.value)} placeholder="写一条私信…"/><button onClick={sendMessage}>发送私信</button>{messages.map(m=><div className="message-row" key={m.id}><small>{m.sender_id===user?.id?"我发给":"收到"} {m.sender_id===user?.id?m.recipient_id:m.sender_id}</small><p>{m.body}</p></div>)}</section>}
+ <div className="feed-heading"><h2>{board==="全部"?"最近更新":board}</h2><span>COMMUNITY / NEW</span></div>{visible.length===0?<div className="empty">这里还没有内容。成为第一个分享故事的人吧。</div>:visible.map(p=><article className="post-card" key={p.id}><div className="post-meta"><span>{p.category}</span><span>{new Date(p.created_at).toLocaleString()}</span></div><h3>{p.title}</h3><p className="post-body">{p.body}</p>{p.image_url&&<img className="post-image" src={p.image_url} alt="帖子配图"/>}<div className="post-tags">{(p.post_tags||[]).map((x:any)=><span key={x.tag?.name}>#{x.tag?.name}</span>)}</div><div className="post-footer"><small>作者 · {p.user_id.slice(0,8)}</small><div><button className="text-button" onClick={()=>follow(p.user_id)}>关注作者</button><button className="text-button" onClick={()=>report("post",p.id)}>举报</button></div></div><div className="comments"><b>回应（{comments.filter(c=>c.post_id===p.id).length}）</b>{comments.filter(c=>c.post_id===p.id).map(c=><p className="comment" key={c.id}>{c.body}</p>)}<div className="comment-form"><input value={drafts[p.id]||""} onChange={e=>setDrafts(v=>({...v,[p.id]:e.target.value}))} placeholder="写下你的回应…"/><button onClick={()=>comment(p.id)}>发送</button></div></div></article>)}</section>
+ <aside className="rightbar"><section className="side-card"><h3>社区公约</h3><p>尊重原作者与创作者</p><p>发布时如实标注分级和预警</p><p>友善交流，不骚扰他人</p><p>发现违规内容请使用举报</p></section><section className="side-card"><h3>创作提示</h3><p>同人文与同人图必须填写原作与分级。</p><p>图片限制为 2MB。</p></section><section className="side-card"><h3>主题切换</h3><div className="theme-swatches">{themes.map(t=><button key={t[0]} className={"swatch "+t[0]} onClick={()=>setThemeNow(t[0])}>{t[1]}</button>)}</div></section></aside></div>
+ <section id="account" className="account panel"><h2>{user?"账号已登录":"账号入口"}</h2>{!user&&<><div className="form-actions"><button className={authMode==="login"?"":"ghost"} onClick={()=>setAuthMode("login")}>登录</button><button className={authMode==="signup"?"":"ghost"} onClick={()=>setAuthMode("signup")}>注册</button></div><input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="邮箱"/><input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="密码（至少 6 位）"/><button onClick={auth}>{authMode==="login"?"登录":"创建账号"}</button></>}</section>
+ {notice&&<button className="toast" onClick={()=>setNotice("")}>{notice}　×</button>}<footer>同人网站 · 让每一份热爱都有安放之处</footer></main>;
 }
