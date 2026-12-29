@@ -1,0 +1,12 @@
+alter table public.messages add column if not exists read_at timestamptz;
+create index if not exists messages_inbox_unread_idx on public.messages(recipient_id,read_at,created_at desc);
+alter table public.notifications alter column comment_id drop not null;
+alter table public.notifications alter column post_id drop not null;
+alter table public.notifications drop constraint if exists notifications_type_check;
+alter table public.notifications add constraint notifications_type_check check(type in ('comment','reply','like','bookmark','follow'));
+create or replace function public.notify_post_interaction() returns trigger language plpgsql security definer set search_path=public as $$ declare owner_id uuid; target_post bigint; actor uuid; event_type text; begin if TG_TABLE_NAME='follows' then owner_id:=new.following_id; actor:=new.follower_id; event_type:='follow'; target_post:=null; else target_post:=new.post_id; actor:=new.user_id; select user_id into owner_id from public.posts where id=target_post; if TG_TABLE_NAME='post_likes' then event_type:='like'; else event_type:='bookmark'; end if; end if; if owner_id is not null and owner_id<>actor then insert into public.notifications(recipient_id,actor_id,type,post_id,comment_id,preview) values(owner_id,actor,event_type,target_post,null,''); end if; return new; end; $$;
+drop trigger if exists post_likes_notify_owner on public.post_likes; create trigger post_likes_notify_owner after insert on public.post_likes for each row execute function public.notify_post_interaction();
+drop trigger if exists post_bookmarks_notify_owner on public.post_bookmarks; create trigger post_bookmarks_notify_owner after insert on public.post_bookmarks for each row execute function public.notify_post_interaction();
+drop trigger if exists follows_notify_user on public.follows; create trigger follows_notify_user after insert on public.follows for each row execute function public.notify_post_interaction();
+create policy "recipients mark incoming messages read" on public.messages for update to authenticated using(auth.uid()=recipient_id) with check(auth.uid()=recipient_id);
+grant update(read_at) on public.messages to authenticated;
