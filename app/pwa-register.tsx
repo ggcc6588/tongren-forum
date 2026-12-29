@@ -50,7 +50,7 @@ export default function PwaRegister() {
       return;
     }
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    if (isIos) setIosHelp((value) => !value);
+    setIosHelp((value) => !value);
   }
 
   if (installed) return null;
@@ -63,7 +63,7 @@ export default function PwaRegister() {
       </button>
       {iosHelp && (
         <div className="pwa-install-help">
-          在 Safari 中打开本网站，点击底部“分享”图标，再选择“添加到主屏幕”。
+          {isIos ? "在 Safari 中打开本网站，点击底部“分享”图标，再选择“添加到主屏幕”。" : "打开浏览器右上角菜单，选择“安装应用”或“添加到主屏幕”。"}
           <button onClick={() => setIosHelp(false)} aria-label="关闭">知道了</button>
         </div>
       )}
