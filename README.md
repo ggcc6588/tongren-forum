@@ -1,24 +1,31 @@
-# 同人论坛
+# 同人网站
 
-这是一个 Next.js + Supabase 的论坛起步项目，适合部署到 Vercel。
+暗色文艺风格、传统论坛布局的同人创作社区。技术栈：Next.js 14 + Supabase，部署目标：Vercel。
 
-## 功能
-- 邮箱注册、登录
-- 公开浏览帖子
-- 登录后发布文字帖子
-- 帖子分类和搜索
-- 图片上传（需要创建 Supabase Storage bucket）
-- 浅色、蓝色、夜间主题切换
+## 当前版本功能
+- 邮箱注册、登录与会话状态
+- 论坛版块：同人文、同人图、讨论、站务
+- 帖子列表、搜索、评论
+- 同人文/同人图原作标签与分级必填；预警标签可选
+- 用户标签屏蔽设置
+- 关注、举报、站内私信基础界面
+- 暗色、白色、红色、橙色四种主题，主题保存在当前浏览器
+- 同人图上传限制：JPG/PNG/WEBP/GIF，最大 2MB
 
-## 部署概览
-1. 创建 Supabase 项目。
-2. 在 Supabase SQL Editor 执行 `supabase/schema.sql`。
-3. 在项目根目录配置 `.env.local`，填写 Supabase Project URL 和 anon/public key。
-4. 将代码上传到 GitHub。
-5. 在 Vercel 导入 GitHub 仓库，并设置相同的环境变量。
+## 部署前准备
+1. 在 Supabase 创建项目。
+2. 在 SQL Editor 执行 supabase/schema.sql。
+3. 在 Supabase Project Settings → API 复制 Project URL 和 anon/public key。
+4. 在 Vercel 导入本仓库，设置环境变量 NEXT_PUBLIC_SUPABASE_URL 和 NEXT_PUBLIC_SUPABASE_ANON_KEY。
+5. 部署后在 Supabase Authentication 设置正确的网站 URL 和重定向地址。
 
-## 环境变量
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+## 本地开发
+运行 npm install，然后 npm run dev。
 
-不要公开 service_role key 或数据库密码。
+## 安全说明
+- 仅使用 Supabase anon/public key；绝不可把 service_role key 或数据库密码放入前端或 Git。
+- 数据表启用 RLS。私信只允许发件人与收件人读取。
+- 举报记录仅允许举报者读取；管理审核需要后续配置管理员角色。
+- 目前私信收件人输入的是用户 UUID，后续可增加用户名搜索与对话界面。
+- 标签屏蔽会过滤当前列表；主题选择保存在浏览器本地。
+- 此代码更新尚未连接真实 Supabase 项目，也未完成部署与端到端测试。
