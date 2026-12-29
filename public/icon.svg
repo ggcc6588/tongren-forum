@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#211c27"/>
+<rect x="36" y="36" width="440" height="440" rx="92" fill="none" stroke="#b99a78" stroke-width="8"/>
+<path d="M142 148h228M142 220h228M142 292h150M142 364h228" stroke="#d8c2a8" stroke-width="18" stroke-linecap="round"/>
+<text x="256" y="286" text-anchor="middle" font-family="serif" font-size="128" font-weight="700" fill="#f3e8d9">同</text>
+</svg>
