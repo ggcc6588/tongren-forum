@@ -4,7 +4,7 @@ import {createClient,SupabaseClient} from "@supabase/supabase-js";
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL||"", key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"";
 const db:SupabaseClient|null=url&&key?createClient(url,key):null;
 const boards=["全部","同人文","同人图","讨论","站务"], ratings=["全年龄","R15"], warnings=["角色死亡","刀","OOC","暴力","成人主题","剧透"];
-const themes=[["dark","暗色"],["light","白色"],["red","红色"],["orange","橙色"]];
+const themes=[["dark","暗色"],["light","白色"],["red","红色"],["orange","橙色"],["blue","蓝色"],["green","绿色"]];
 export default function Home(){
  const [theme,setTheme]=useState("dark"),[user,setUser]=useState<any>(null),[posts,setPosts]=useState<any[]>([]),[comments,setComments]=useState<any[]>([]);
  const [board,setBoard]=useState("全部"),[search,setSearch]=useState(""),[notice,setNotice]=useState("");
