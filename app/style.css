@@ -257,3 +257,13 @@ main[data-view="messages"] footer{display:none}
 .dm-voice-message>span{font-size:18px}
 .dm-voice-message small{white-space:nowrap;font-size:11px;color:inherit;opacity:.75}
 @media(max-width:650px){.dm-sticker-panel{max-height:31dvh;padding:7px 8px calc(10px + var(--safe-bottom))}.dm-personal-stickers{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.dm-compose-tools{gap:6px;padding:7px 8px 0}.dm-compose-tools button,.dm-file-button{padding:7px 9px;font-size:12px}.dm-voice-message{min-width:160px;max-width:68vw}.dm-chat-messages{padding:12px 8px}.dm-chat-messages .chat-line{gap:7px}.chat-bubble-wrap{max-width:82%}}
+
+
+/* Chat history management */
+.dm-chat-header{display:flex;align-items:center;gap:10px}
+.dm-chat-header>div{flex:1;min-width:0}
+.dm-export-button{flex:0 0 auto;border:1px solid var(--line,#555);border-radius:999px;padding:7px 11px;background:transparent;color:inherit;font-size:12px}
+.chat-message-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.chat-message-actions button{border:0;background:transparent;color:var(--muted,#999);font-size:11px;padding:2px 4px}
+.chat-message-actions button:active{opacity:.65}
+@media(max-width:650px){.dm-export-button{padding:6px 9px;font-size:11px}.chat-message-actions button{font-size:12px;padding:5px 7px}}
