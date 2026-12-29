@@ -14,7 +14,7 @@ update public.posts set category='讨论' where category not in ('同人文','�
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into public.profiles(id,display_name) values(new.id,coalesce(new.raw_user_meta_data->>'display_name',split_part(new.email,'@',1))) on conflict(id) do nothing; return new; end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
-create or replace function public.create_post_with_tags(p_title text,p_body text,p_category text,p_image_url text,p_tag_names text[]) returns bigint language plpgsql security invoker set search_path=public as $$
+create or replace function public.create_post_with_tags(p_title text,p_body text,p_category text,p_image_url text,p_tag_names text[]) returns bigint language plpgsql security definer set search_path=public as $
 declare new_id bigint; tag_name text; tag_group text;
 begin
  if auth.uid() is null then raise exception '请先登录'; end if;
@@ -37,6 +37,7 @@ alter table public.profiles enable row level security; alter table public.posts 
 drop policy if exists "profiles readable" on public.profiles; create policy "profiles readable" on public.profiles for select using(true);
 drop policy if exists "profile owner update" on public.profiles; create policy "profile owner update" on public.profiles for update to authenticated using(auth.uid()=id) with check(auth.uid()=id);
 drop policy if exists "posts readable" on public.posts; create policy "posts readable" on public.posts for select using(true);
+drop policy if exists "posts owner insert" on public.posts; create policy "posts owner insert" on public.posts for insert to authenticated with check(auth.uid()=user_id);
 drop policy if exists "posts owner update" on public.posts; create policy "posts owner update" on public.posts for update to authenticated using(auth.uid()=user_id) with check(auth.uid()=user_id);
 drop policy if exists "posts owner delete" on public.posts; create policy "posts owner delete" on public.posts for delete to authenticated using(auth.uid()=user_id);
 drop policy if exists "comments readable" on public.comments; create policy "comments readable" on public.comments for select using(true);
