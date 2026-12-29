@@ -24,6 +24,7 @@ jobs:
           npm install @capacitor/core @capacitor/android
           npm install --save-dev @capacitor/cli
           mkdir www
+          echo '<!doctype html><html><head><meta charset="utf-8"><title>同人网站</title></head><body>正在打开同人网站…</body></html>' > www/index.html
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.tongren.forum",
