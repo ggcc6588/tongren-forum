@@ -8,8 +8,8 @@ export async function POST(request: Request) {
   try {
     const { username, password } = await request.json();
     const name = typeof username === "string" ? username.trim() : "";
-    if (!/^[\p{L}\p{N}_-]{2,20}$/u.test(name)) {
-      return NextResponse.json({ error: "昵称需为 2 至 20 位中文、字母、数字、下划线或短横线。" }, { status: 400 });
+    if (!name || [...name].length > 20) {
+      return NextResponse.json({ error: "昵称不能为空，最多 20 个字符。" }, { status: 400 });
     }
     if (typeof password !== "string" || password.length < 6 || password.length > 72) {
       return NextResponse.json({ error: "密码长度需为 6 至 72 位。" }, { status: 400 });
@@ -25,9 +25,9 @@ export async function POST(request: Request) {
       auth: { autoRefreshToken: false, persistSession: false }
     });
 
-    const existing = await admin.from("profiles").select("id").ilike("username", name).maybeSingle();
+    const existing = await admin.from("profiles").select("username");
     if (existing.error) throw existing.error;
-    if (existing.data) {
+    if (existing.data?.some((profile: { username: string | null }) => profile.username?.toLocaleLowerCase() === name.toLocaleLowerCase())) {
       return NextResponse.json({ error: "这个昵称已被使用，请换一个昵称。" }, { status: 409 });
     }
 
