@@ -11,7 +11,7 @@ export default function Home(){
  const [theme,setTheme]=useState("dark"),[adultEnabled,setAdultEnabled]=useState(false),[user,setUser]=useState<any>(null),[posts,setPosts]=useState<any[]>([]),[comments,setComments]=useState<any[]>([]);
  const [board,setBoard]=useState("全部"),[search,setSearch]=useState(""),[notice,setNotice]=useState("");
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[authMode,setAuthMode]=useState("login"),[authBusy,setAuthBusy]=useState(false);
- const [showComposer,setShowComposer]=useState(false),[title,setTitle]=useState(""),[body,setBody]=useState(""),[category,setCategory]=useState("同人文");
+ const [showComposer,setShowComposer]=useState(false),[authorName,setAuthorName]=useState("访客"),[title,setTitle]=useState(""),[body,setBody]=useState(""),[category,setCategory]=useState("同人文");
  const [fandom,setFandom]=useState(""),[rating,setRating]=useState("全年龄"),[selectedWarnings,setSelectedWarnings]=useState<string[]>([]),[image,setImage]=useState<File|null>(null);
  const [drafts,setDrafts]=useState<Record<number,string>>({}),[blocked,setBlocked]=useState<string[]>([]),[showSettings,setShowSettings]=useState(false);
  const [showMessages,setShowMessages]=useState(false),[recipient,setRecipient]=useState(""),[messageBody,setMessageBody]=useState(""),[messages,setMessages]=useState<any[]>([]),[busy,setBusy]=useState(false);
