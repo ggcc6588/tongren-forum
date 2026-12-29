@@ -237,3 +237,23 @@ main[data-view="messages"] footer{display:none}
 .pwa-install-button{padding:8px 12px;font-size:12px;opacity:.94}
 .pwa-install-help{max-width:min(270px,calc(100vw - 32px))}
 @media(max-width:650px){.pwa-install-wrap{top:calc(var(--safe-top,0px) + 66px);right:8px}.pwa-install-button{padding:7px 10px;font-size:11px}}
+
+
+/* WeChat-like sticker drawer and voice playback */
+.dm-sticker-panel{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px 12px;max-height:34dvh;overflow-y:auto;overscroll-behavior:contain}
+.dm-sticker-tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:0 2px 8px}
+.dm-sticker-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);padding:8px 5px;font-size:13px}
+.dm-sticker-tabs button.active{color:var(--accent2);border-bottom-color:var(--accent)}
+.dm-personal-stickers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;min-height:78px;align-items:center}
+.dm-personal-sticker{position:relative;aspect-ratio:1;min-width:0}
+.dm-personal-sticker>button:first-child{width:100%;height:100%;padding:3px;border:0;background:transparent;min-height:0}
+.dm-personal-sticker img{width:100%;height:100%;object-fit:contain}
+.dm-personal-sticker .dm-sticker-delete{position:absolute;right:-3px;top:-5px;min-width:21px;width:21px;height:21px;min-height:21px;padding:0;border:0;border-radius:50%;background:#555;color:#fff;font-size:16px;line-height:1}
+.dm-sticker-add{aspect-ratio:1;display:grid;place-items:center;border:1px dashed var(--muted);border-radius:9px;font-size:30px;color:var(--muted);cursor:pointer}
+.dm-sticker-add input{display:none}
+.dm-sticker-empty{grid-column:span 3;color:var(--muted);font-size:12px}
+.dm-voice-message{display:flex;align-items:center;gap:8px;min-width:180px;max-width:min(300px,65vw)}
+.dm-voice-message audio{width:100%;min-width:0;height:38px}
+.dm-voice-message>span{font-size:18px}
+.dm-voice-message small{white-space:nowrap;font-size:11px;color:inherit;opacity:.75}
+@media(max-width:650px){.dm-sticker-panel{max-height:31dvh;padding:7px 8px calc(10px + var(--safe-bottom))}.dm-personal-stickers{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.dm-compose-tools{gap:6px;padding:7px 8px 0}.dm-compose-tools button,.dm-file-button{padding:7px 9px;font-size:12px}.dm-voice-message{min-width:160px;max-width:68vw}.dm-chat-messages{padding:12px 8px}.dm-chat-messages .chat-line{gap:7px}.chat-bubble-wrap{max-width:82%}}
