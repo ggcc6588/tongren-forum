@@ -64,3 +64,13 @@ main[data-theme=green]{--bg:#14221c;--panel:#1d3026;--panel2:#263d30;--fg:#e5eee
 .chat-compose textarea{min-height:44px;border-radius:9px}
 .chat-compose button{min-width:66px}
 @media(max-width:650px){.chat-panel{margin:10px 0;border-radius:10px}.chat-messages{min-height:48vh;max-height:58vh;padding:16px 10px}.chat-line{margin:15px 0}.chat-avatar{width:38px;height:38px;flex-basis:38px}.chat-bubble-wrap{max-width:78%}.chat-title-avatar{width:38px;height:38px;flex-basis:38px}}
+
+/* Social profile navigation */
+.comment-user{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:var(--accent2);vertical-align:middle}
+.comment-user:disabled{cursor:default;opacity:1}
+.comment-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:17px}
+.comment-avatar img{width:100%;height:100%;object-fit:cover}
+.comment-user b{font-size:12px}
+.other-profile .me-shortcuts button{min-height:44px}
+.interaction{min-width:54px;font-size:15px}
+.me-shortcuts button{display:flex;align-items:center;justify-content:center;gap:7px}
