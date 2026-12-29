@@ -125,3 +125,10 @@ main{padding:0 18px 88px;font-family:"Noto Serif SC","DM Sans",serif}
 .profile-preferences label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
 .profile-preferences select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:8px}
 .profile-preferences .adult-toggle{border-radius:5px}
+
+
+.pwa-install-wrap{position:fixed;right:14px;bottom:88px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pwa-install-button{border-radius:22px;padding:10px 16px;box-shadow:0 4px 16px #0003;font-size:12px}
+.pwa-install-help{max-width:270px;padding:12px 14px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px #0003;font-size:12px;line-height:1.7}
+.pwa-install-help button{display:block;margin-top:8px;padding:6px 12px}
+@media(min-width:761px){.pwa-install-wrap{bottom:24px}}
