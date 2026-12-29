@@ -325,3 +325,13 @@ main[data-view="messages"] footer{display:none}
  .dm-forward-list label{min-height:42px}
  .dm-batch-toolbar{position:sticky;top:0;z-index:4}
 }
+
+
+/* Faster, compact mobile chat bubbles */
+.dm-chat-messages{contain:content;}
+.dm-chat-messages .chat-line{content-visibility:auto;contain-intrinsic-size:76px;}
+.dm-forward-card{box-sizing:border-box;border-radius:10px;background:var(--panel2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent);}
+.dm-forward-card>small:first-child{font-size:12px;font-weight:600;color:var(--muted);}
+.dm-forward-card>span{font-size:14px;line-height:1.55;color:var(--fg);}
+.dm-merged-card>small:last-child{border-top:1px solid var(--line);padding-top:7px;margin-top:3px;font-size:11px;}
+@media(max-width:650px){.dm-chat-messages{contain:layout paint;}.dm-forward-card{max-width:min(270px,72vw);padding:11px 12px;}.dm-chat-screen{height:calc(100dvh - 128px);min-height:320px;}}
