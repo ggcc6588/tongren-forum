@@ -7,3 +7,18 @@ main[data-theme=green]{--bg:#14221c;--panel:#1d3026;--panel2:#263d30;--fg:#e5eee
 .swatch.blue{background:#315c83;border-color:#5b8db8}.swatch.green{background:#315d42;border-color:#659a74}
 
 .adult-toggle{background:transparent;border-color:#a65d68;color:#e5a0a5;font-size:12px;padding:8px 11px}.adult-toggle.enabled{background:#71313b;border-color:#b56a74;color:#fff}
+
+
+.interaction-bar{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.interaction{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 13px;font-size:12px}
+.interaction.active{border-color:var(--accent);color:var(--accent2);background:var(--panel2)}
+.comment-thread{margin-top:10px}
+.comment{padding:10px 12px;background:var(--panel2);color:var(--fg);line-height:1.7;border-left:2px solid var(--line)}
+.comment b{font-size:12px;color:var(--accent2)}
+.comment p{margin:5px 0;font-size:13px;white-space:pre-wrap}
+.comment .text-button{padding:3px 0;color:var(--accent2)}
+.reply-comment{margin-left:18px}
+.comment-form{display:flex;gap:8px;margin-top:8px}
+.comment-form input{flex:1}
+.message-row{padding:12px 4px;border-top:1px solid var(--line);line-height:1.6}
+@media(max-width:650px){.interaction-bar{gap:7px}.interaction{padding:7px 10px}.comment-form button{padding:8px 11px}}
