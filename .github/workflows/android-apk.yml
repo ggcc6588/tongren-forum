@@ -5,6 +5,9 @@ on:
   push:
     paths:
       - ".github/workflows/android-apk.yml"
+      - "app/**"
+      - "public/**"
+      - "package.json"
 
 jobs:
   build:
