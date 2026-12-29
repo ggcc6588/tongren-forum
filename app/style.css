@@ -225,3 +225,15 @@ main[data-view="messages"] footer{display:none}
 .dm-emoji-picker button:active{background:var(--line)}
 .dm-attachment-image{display:block;max-width:min(240px,65vw);max-height:280px;object-fit:contain;border-radius:10px}
 .chat-bubble audio{display:block;max-width:240px;width:100%}
+
+
+/* Chat voice and personal sticker improvements */
+.dm-compose-tools .dm-voice-hold{touch-action:none;user-select:none;-webkit-user-select:none;min-width:92px;font-weight:600;background:var(--panel2)}
+.dm-compose-tools .dm-voice-hold.is-recording{background:#c94b55;color:#fff;border-color:#c94b55}
+.dm-compose-tools .dm-sticker-button{cursor:pointer}
+.dm-compose-tools .dm-sticker-button input{display:none}
+.dm-attachment-image{max-width:min(220px,62vw);max-height:260px}
+.pwa-install-wrap{top:calc(var(--safe-top,0px) + 70px);bottom:auto;right:12px;z-index:35}
+.pwa-install-button{padding:8px 12px;font-size:12px;opacity:.94}
+.pwa-install-help{max-width:min(270px,calc(100vw - 32px))}
+@media(max-width:650px){.pwa-install-wrap{top:calc(var(--safe-top,0px) + 66px);right:8px}.pwa-install-button{padding:7px 10px;font-size:11px}}
