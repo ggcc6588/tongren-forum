@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "同人论坛",
-    short_name: "同人论坛",
+    name: "同人网站",
+    short_name: "同人",
     description: "同人文、同人图与同好交流社区",
     start_url: "/",
     scope: "/",
