@@ -6,7 +6,7 @@ const db:SupabaseClient|null=url&&key?createClient(url,key):null;
 const boards=["全部","同人文","同人图","讨论","站务"], ratings=["全年龄","R15","R18"], warnings=["角色死亡","刀","OOC","暴力","成人主题","剧透"];
 const themes=[["dark","暗色"],["light","白色"],["red","红色"],["orange","橙色"],["blue","蓝色"],["green","绿色"]];
 function normalizePhone(value:string){const phone=value.trim().replace(/[\s()-]/g,"");return /^\+[1-9]\d{6,14}$/.test(phone)?phone:"";}
-function phoneLoginEmail(value:string){const phone=normalizePhone(value);return phone?`phone-${phone.slice(1)}@users.example.com`:"";}
+function phoneLoginEmail(value:string){const phone=normalizePhone(value);return phone?`phone-${phone.slice(1)}@tongren-forum.com`:"";}
 export default function Home(){
  const [theme,setTheme]=useState("dark"),[adultEnabled,setAdultEnabled]=useState(false),[user,setUser]=useState<any>(null),[posts,setPosts]=useState<any[]>([]),[comments,setComments]=useState<any[]>([]);
  const [board,setBoard]=useState("全部"),[search,setSearch]=useState(""),[notice,setNotice]=useState("");
