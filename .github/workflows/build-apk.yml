@@ -1,0 +1,53 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Create Capacitor wrapper
+        run: |
+          mkdir android-wrapper
+          cd android-wrapper
+          npm init -y
+          npm install @capacitor/core @capacitor/android
+          npm install --save-dev @capacitor/cli
+          mkdir www
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.tongren.forum",
+            "appName": "同人网站",
+            "webDir": "www",
+            "server": {
+              "url": "https://tongren-forum.onrender.com",
+              "cleartext": false,
+              "allowNavigation": ["tongren-forum.onrender.com"]
+            }
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android-wrapper/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tongren-forum-android-apk
+          path: android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
