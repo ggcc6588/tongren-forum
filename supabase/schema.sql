@@ -14,7 +14,7 @@ update public.posts set category='讨论' where category not in ('同人文','�
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into public.profiles(id,display_name) values(new.id,coalesce(new.raw_user_meta_data->>'display_name',split_part(new.email,'@',1))) on conflict(id) do nothing; return new; end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
-create or replace function public.create_post_with_tags(p_title text,p_body text,p_category text,p_image_url text,p_tag_names text[]) returns bigint language plpgsql security definer set search_path=public as $
+create or replace function public.create_post_with_tags(p_title text,p_body text,p_category text,p_image_url text,p_tag_names text[]) returns bigint language plpgsql security definer set search_path=public as $$
 declare new_id bigint; tag_name text; tag_group text;
 begin
  if auth.uid() is null then raise exception '请先登录'; end if;
