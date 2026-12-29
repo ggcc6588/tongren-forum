@@ -5,3 +5,5 @@
 main[data-theme=blue]{--bg:#111d2b;--panel:#192b3e;--panel2:#20364d;--fg:#e4edf5;--muted:#a2b7c9;--line:#304a62;--accent:#477eae;--accent2:#8db9df}
 main[data-theme=green]{--bg:#14221c;--panel:#1d3026;--panel2:#263d30;--fg:#e5eee7;--muted:#a8bcae;--line:#344f3d;--accent:#548565;--accent2:#9bc5a2}
 .swatch.blue{background:#315c83;border-color:#5b8db8}.swatch.green{background:#315d42;border-color:#659a74}
+
+.adult-toggle{background:transparent;border-color:#a65d68;color:#e5a0a5;font-size:12px;padding:8px 11px}.adult-toggle.enabled{background:#71313b;border-color:#b56a74;color:#fff}
