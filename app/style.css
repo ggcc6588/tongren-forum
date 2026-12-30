@@ -374,3 +374,26 @@ main[data-view="messages"] footer{display:none}
 .composer .post-body-field{display:block}.composer .post-body-field textarea{width:100%;min-height:280px;resize:vertical;line-height:1.8;padding:14px;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px}.composer .body-counter{display:block;text-align:right;color:var(--muted);font-size:12px;margin-top:6px}.composer .post-body-field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 
 .post-body{white-space:pre-wrap}.post-body.expanded{max-height:none;overflow:visible}
+
+
+/* Help center */
+.help-center{max-width:820px;margin:18px auto 32px;border-radius:14px;padding:clamp(18px,4vw,30px)}
+.help-hero{padding:22px 0 18px}
+.help-hero h2{font-size:clamp(25px,5vw,32px);letter-spacing:2px;margin:9px 0}
+.help-hero p{color:var(--muted);font-size:13px;line-height:1.8;margin:0}
+.help-search{display:flex;align-items:center;gap:10px;padding:0 14px;margin:10px 0 26px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+.help-search span{font-size:22px}
+.help-search input{width:100%;min-width:0;padding:14px 0;background:transparent;border:0;outline:0;color:var(--fg);font-size:14px}
+.help-section-title{font-size:13px;color:var(--accent2);letter-spacing:1px;margin:8px 0 14px}
+.help-group{margin:0 0 22px}
+.help-group h3{font-size:15px;font-weight:600;margin:0 0 9px;padding-left:10px;border-left:3px solid var(--accent)}
+.help-item{border-bottom:1px solid var(--line)}
+.help-item summary{display:flex;justify-content:space-between;gap:12px;align-items:center;list-style:none;cursor:pointer;padding:15px 4px;font-size:13px;color:var(--fg)}
+.help-item summary::-webkit-details-marker{display:none}
+.help-item summary span{color:var(--accent2);font-size:18px;transition:transform .2s}
+.help-item[open] summary span{transform:rotate(45deg)}
+.help-item p{margin:0;padding:0 26px 16px 4px;color:var(--muted);font-size:13px;line-height:1.9;white-space:pre-wrap}
+.help-feedback{margin-top:24px;padding:17px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.help-feedback b{font-size:14px;color:var(--accent2)}
+.help-feedback p{font-size:12px;line-height:1.9;color:var(--muted);margin:7px 0 0}
+@media(max-width:650px){.help-center{margin:10px 0 22px;padding:17px 15px;border-radius:12px}.help-hero{padding:16px 0}.help-item summary{padding:14px 2px}.help-item p{padding-right:5px}}
