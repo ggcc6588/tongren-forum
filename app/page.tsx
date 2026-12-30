@@ -49,7 +49,11 @@ export default function Home(){
   const visible=(result.data||[]).filter((m:any)=>m.sender_id===user.id?!m.hidden_by_sender_at:!m.hidden_by_recipient_at);
   const scoped=signConversationId?visible.filter((m:any)=>(m.sender_id===signConversationId||m.recipient_id===signConversationId)):visible;
   // Paint text and message bubbles first. Signed attachment URLs never block opening or refreshing a chat.
-  setMessages(scoped);
+  setMessages(current=>scoped.map((m:any)=>{
+   const previous=current.find(item=>item.id===m.id);
+   return previous?.body?.startsWith("ATTACHMENT:")&&previous.body.includes('"url"')&&m.body?.startsWith("ATTACHMENT:")
+    ?{...m,body:previous.body}:m;
+  }));
   const pending=scoped.filter((m:any)=>m.body?.startsWith("ATTACHMENT:")&&!m.recalled_at&&!m.body.includes('"url"'));
   void Promise.all(pending.map(async(m:any)=>{
    try{
@@ -79,6 +83,9 @@ export default function Home(){
        (incoming.sender_id===user.id&&incoming.recipient_id===activeConversation));
     if(!matches)return;
     setMessages(current=>[incoming,...current.filter(m=>m.id!==incoming.id)].sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime()).slice(0,activeConversation?60:80));
+    if(incoming.body?.startsWith("ATTACHMENT:")&&!incoming.recalled_at){
+     void (async()=>{try{const attachment=JSON.parse(incoming.body.slice(11));const signed=await db!.storage.from("message-files").createSignedUrl(attachment.path,3600);if(signed.data?.signedUrl)setMessages(current=>current.map(item=>item.id===incoming.id?{...item,body:"ATTACHMENT:"+JSON.stringify({...attachment,url:signed.data.signedUrl})}:item));}catch{/* Message remains visible if signing fails. */}})();
+    }
     if(activeConversation&&incoming.sender_id===activeConversation&&incoming.recipient_id===user.id&&!incoming.read_at){
       void db!.from("messages").update({read_at:new Date().toISOString()}).eq("id",incoming.id).is("read_at",null);
     }
