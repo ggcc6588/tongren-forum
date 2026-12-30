@@ -7,6 +7,7 @@ on:
       - ".github/workflows/android-apk.yml"
       - "app/**"
       - "public/**"
+      - "resources/**"
       - "package.json"
 
 jobs:
@@ -21,24 +22,49 @@ jobs:
         with:
           node-version: 20
 
-      - name: Create Capacitor Android wrapper
+      - name: Install Chinese font for splash screen
         run: |
-          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          mkdir -p www
-          printf '<!doctype html><html><head><meta charset="utf-8"></head><body>正在打开同人网站…</body></html>' > www/index.html
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: Create Capacitor Android wrapper and brand assets
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @capacitor/assets@3 sharp
+          mkdir -p www resources
+          printf '<!doctype html><html><head><meta charset="utf-8"></head><body>正在打开同人论坛…</body></html>' > www/index.html
+          node - <<'NODE'
+          const sharp = require('sharp');
+          (async () => {
+            await Promise.all([
+              sharp('resources/icon.svg').resize(1024, 1024).png().toFile('resources/icon.png'),
+              sharp('resources/splash.svg').resize(2732, 2732, { fit: 'contain', background: { r: 5, g: 15, b: 36, alpha: 1 } }).png().toFile('resources/splash.png')
+            ]);
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.tongren.forum",
-            "appName": "同人网站",
+            "appName": "同人论坛",
             "webDir": "www",
             "server": {
               "url": "https://tongren-forum.onrender.com",
               "cleartext": false,
               "allowNavigation": ["tongren-forum.onrender.com"]
+            },
+            "plugins": {
+              "SplashScreen": {
+                "launchShowDuration": 1800,
+                "launchAutoHide": true,
+                "backgroundColor": "#050f24",
+                "androidScaleType": "CENTER_INSIDE",
+                "showSpinner": false
+              }
             }
           }
           EOF
           npx cap add android
+          npx capacitor-assets generate --android
+          npx cap sync android
 
           # Declare the Android permissions required by Capacitor WebView getUserMedia.
           python - <<'PY'

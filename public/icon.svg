@@ -1,6 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#211c27"/>
-<rect x="36" y="36" width="440" height="440" rx="92" fill="none" stroke="#b99a78" stroke-width="8"/>
-<path d="M142 148h228M142 220h228M142 292h150M142 364h228" stroke="#d8c2a8" stroke-width="18" stroke-linecap="round"/>
-<text x="256" y="286" text-anchor="middle" font-family="serif" font-size="128" font-weight="700" fill="#f3e8d9">同</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="left" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6ecff"/><stop offset="1" stop-color="#1687f5"/></linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fff0"/><stop offset="1" stop-color="#00aeb8"/></linearGradient>
+    <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#398cff"/><stop offset="1" stop-color="#67f4dc"/></linearGradient>
+    <radialGradient id="bg"><stop stop-color="#102c58"/><stop offset="1" stop-color="#050f24"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M80 350C105 290 143 250 196 226M316 218C386 165 453 174 468 222C480 263 438 305 385 333" fill="none" stroke="url(#orbit)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M100 350C76 397 114 424 164 406C192 396 213 380 232 365" fill="none" stroke="url(#orbit)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M108 180C158 172 210 190 256 228V402C208 360 157 346 108 364Z" fill="url(#left)"/>
+  <path d="M404 180C354 172 302 190 256 228V402C304 360 355 346 404 364Z" fill="url(#right)"/>
+  <path d="M256 228V402" stroke="#d8fff7" stroke-opacity=".6" stroke-width="5"/>
+  <path d="M256 70L267 113L310 124L267 135L256 178L245 135L202 124L245 113Z" fill="#e8fff9"/>
 </svg>
