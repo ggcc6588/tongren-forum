@@ -40,8 +40,16 @@ jobs:
           EOF
           npx cap add android
 
-          # Allow Android WebView to request microphone access for getUserMedia.
-          sed -i '/<application/i\\    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' android/app/src/main/AndroidManifest.xml
+          # Declare the Android permissions required by Capacitor WebView getUserMedia.
+          python - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          permissions = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\\n'
+          if "android.permission.RECORD_AUDIO" not in content:
+              content = content.replace("<application", permissions + "<application", 1)
+          manifest.write_text(content)
+          PY
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
