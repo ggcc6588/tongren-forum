@@ -423,3 +423,13 @@ main{min-height:100vh;min-height:100svh}
 @supports not (height:100svh){main{min-height:100vh}}
 @media(hover:none) and (pointer:coarse){button,a,[role="button"]{cursor:pointer} .dm-conversations,.dm-chat-messages,.dm-sticker-panel,.signup-terms-modal{-webkit-overflow-scrolling:touch}}
 img{max-width:100%;height:auto}
+
+/* Clickable profile lists and saved work entries */
+.profile-list-row,.collection-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-list-link,.collection-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;background:transparent;border:0;color:inherit;padding:8px 4px;cursor:pointer}
+.profile-list-link b,.collection-open b{overflow-wrap:anywhere}
+.collection-open{display:block}
+.collection-open p{margin:5px 0 0}
+.profile-list-link .comment-avatar{flex:0 0 36px;width:36px;height:36px}
+.profile-list-link .comment-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-list-link:focus-visible,.collection-open:focus-visible{outline:2px solid var(--accent,#6aa9d6);outline-offset:3px;border-radius:8px}
