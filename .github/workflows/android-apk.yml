@@ -63,6 +63,25 @@ jobs:
           }
           EOF
           npx cap add android
+
+          # Keep the package installable on older Android versions and include
+          # legacy v1 signatures as well as modern APK signatures.
+          python - <<'PY'
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle")
+          content = gradle.read_text()
+          content = content.replace(
+              "minSdkVersion project.ext.minSdkVersion",
+              "minSdkVersion 22"
+          )
+          if "v1SigningEnabled true" not in content:
+              content = content.replace(
+                  "signingConfig signingConfigs.debug",
+                  "signingConfig signingConfigs.debug\n            v1SigningEnabled true\n            v2SigningEnabled true"
+              )
+          gradle.write_text(content)
+          print("Android minimum SDK configured to API 22; v1/v2 debug signing enabled.")
+          PY
           npx capacitor-assets generate --android
           npx cap sync android
 
@@ -88,6 +107,14 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Verify APK package and signatures
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
