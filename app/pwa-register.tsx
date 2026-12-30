@@ -29,7 +29,18 @@ export default function PwaRegister() {
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch((error) => {
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((registration) => {
+        void registration.update().catch(() => undefined);
+        const refreshWorker = () => {
+          if (document.visibilityState === "visible") void registration.update().catch(() => undefined);
+        };
+        document.addEventListener("visibilitychange", refreshWorker);
+        window.addEventListener("focus", refreshWorker);
+        return () => {
+          document.removeEventListener("visibilitychange", refreshWorker);
+          window.removeEventListener("focus", refreshWorker);
+        };
+      }).catch((error) => {
         console.error("Service worker registration failed:", error);
       });
     }
