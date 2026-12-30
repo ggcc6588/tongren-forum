@@ -433,3 +433,16 @@ img{max-width:100%;height:auto}
 .profile-list-link .comment-avatar{flex:0 0 36px;width:36px;height:36px}
 .profile-list-link .comment-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .profile-list-link:focus-visible,.collection-open:focus-visible{outline:2px solid var(--accent,#6aa9d6);outline-offset:3px;border-radius:8px}
+
+/* Author discovery and clickable profile work cards */
+.author-search{position:relative;margin:10px 0 16px}
+.author-search>input{width:100%;min-height:42px;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#34445a);background:var(--panel,#101b2d);color:inherit;font:inherit}
+.author-search-results{position:relative;z-index:5;display:grid;gap:4px;margin-top:6px;padding:8px;border:1px solid var(--line,#34445a);border-radius:12px;background:var(--panel,#101b2d)}
+.author-search-results button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;background:transparent;color:inherit;text-align:left}
+.author-search-results button small{margin-left:auto;opacity:.7}
+.author-search-results .comment-avatar{width:34px;height:34px;flex:0 0 34px}
+.author-search-results .comment-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.author-name-link{display:inline;border:0;background:transparent;color:var(--accent,#79b9d4);padding:0;text-decoration:underline;cursor:pointer}
+.profile-work-link{display:block;width:100%;text-align:left;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--line,#34445a);padding:12px;cursor:pointer}
+.profile-work-link p{margin:6px 0;white-space:pre-wrap}
+.profile-work-link small{color:var(--accent,#79b9d4)}
