@@ -397,3 +397,16 @@ main[data-view="messages"] footer{display:none}
 .help-feedback b{font-size:14px;color:var(--accent2)}
 .help-feedback p{font-size:12px;line-height:1.9;color:var(--muted);margin:7px 0 0}
 @media(max-width:650px){.help-center{margin:10px 0 22px;padding:17px 15px;border-radius:12px}.help-hero{padding:16px 0}.help-item summary{padding:14px 2px}.help-item p{padding-right:5px}}
+
+
+/* Cross-browser fallbacks for older iOS Safari and Android WebViews. */
+@supports not (height:100dvh){
+  main[data-view="messages"]{height:100vh;min-height:100vh}
+  .dm-chat-screen{height:calc(100vh - 116px - env(safe-area-inset-bottom))}
+  .dm-chat-messages{overscroll-behavior:auto}
+  .dm-context-menu,.dm-forward-panel,.signup-terms-modal{max-height:82vh}
+}
+button,a,[role="button"],input,select,textarea{
+  -webkit-tap-highlight-color:transparent;
+}
+button:disabled{cursor:not-allowed}
