@@ -28,25 +28,25 @@ export default function PwaRegister() {
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
+    let activeRegistration: ServiceWorkerRegistration | null = null;
+    const refreshWorker = () => {
+      if (document.visibilityState === "visible") void activeRegistration?.update().catch(() => undefined);
+    };
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((registration) => {
+        activeRegistration = registration;
         void registration.update().catch(() => undefined);
-        const refreshWorker = () => {
-          if (document.visibilityState === "visible") void registration.update().catch(() => undefined);
-        };
-        document.addEventListener("visibilitychange", refreshWorker);
-        window.addEventListener("focus", refreshWorker);
-        return () => {
-          document.removeEventListener("visibilitychange", refreshWorker);
-          window.removeEventListener("focus", refreshWorker);
-        };
       }).catch((error) => {
         console.error("Service worker registration failed:", error);
       });
+      document.addEventListener("visibilitychange", refreshWorker);
+      window.addEventListener("focus", refreshWorker);
     }
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
+      document.removeEventListener("visibilitychange", refreshWorker);
+      window.removeEventListener("focus", refreshWorker);
     };
   }, []);
 
