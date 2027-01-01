@@ -446,3 +446,43 @@ img{max-width:100%;height:auto}
 .profile-work-link{display:block;width:100%;text-align:left;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--line,#34445a);padding:12px;cursor:pointer}
 .profile-work-link p{margin:6px 0;white-space:pre-wrap}
 .profile-work-link small{color:var(--accent,#79b9d4)}
+
+
+/* Refined voice notes: one-tap playback with a compact waveform bubble. */
+.dm-voice-message{display:flex;align-items:center;gap:10px;min-width:170px;max-width:min(290px,68vw);min-height:48px;padding:8px 12px;border:0;border-radius:13px;background:var(--panel2);color:var(--fg);cursor:pointer;text-align:left;box-shadow:inset 0 0 0 1px var(--line)}
+.dm-voice-message audio{display:none}
+.dm-voice-play{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}
+.dm-voice-wave{display:flex;align-items:center;justify-content:center;gap:3px;flex:1;height:24px;min-width:50px}
+.dm-voice-wave i{display:block;width:3px;height:var(--wave-height,9px);border-radius:4px;background:var(--accent2);opacity:.8}
+.dm-voice-wave i:nth-child(4n+1){height:7px}.dm-voice-wave i:nth-child(4n+2){height:15px}.dm-voice-wave i:nth-child(4n+3){height:11px}.dm-voice-wave i:nth-child(5n){height:19px}
+.dm-voice-message small{flex:0 0 auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chat-line.mine .dm-voice-message{background:color-mix(in srgb,var(--accent) 18%,var(--panel));color:var(--fg)}
+.chat-line.mine .dm-voice-message .dm-voice-play{background:var(--accent2);color:#fff}
+.dm-voice-message.is-playing .dm-voice-wave i{animation:voice-wave .72s ease-in-out infinite alternate}
+.dm-voice-message.is-playing .dm-voice-wave i:nth-child(2n){animation-delay:.2s}
+.dm-voice-message.is-playing .dm-voice-wave i:nth-child(3n){animation-delay:.38s}
+@keyframes voice-wave{from{transform:scaleY(.45)}to{transform:scaleY(1.2)}}
+
+/* Balanced tablet and desktop composition while retaining the mobile app shell. */
+@media(min-width:761px) and (max-width:1100px){
+  .layout{max-width:960px;padding:0 22px;margin:22px auto}
+  .main-column{max-width:100%}
+  .hero{padding:24px 26px!important}
+  .post-card{padding:22px 18px}
+  .dm-chat-screen{height:calc(100dvh - 132px);min-height:440px}
+  .dm-chat-messages{padding:18px 22px}
+  .dm-compose{padding:12px 18px calc(12px + var(--safe-bottom))}
+  .dm-compose-tools{padding-left:18px;padding-right:18px}
+}
+@media(min-width:1101px){
+  main{padding-left:clamp(24px,5vw,76px);padding-right:clamp(24px,5vw,76px)}
+  .topbar{max-width:1180px;height:72px}
+  .layout{max-width:1180px;margin:26px auto}
+  .main-column{max-width:100%}
+  .hero{padding:30px 34px!important}
+  .post-card{padding:24px 22px}
+  .dm-chat-screen{height:calc(100dvh - 150px);min-height:520px;max-width:1000px;margin:0 auto;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .dm-chat-messages{padding:22px 28px}
+  .dm-compose{padding:14px 22px calc(14px + var(--safe-bottom))}
+  .dm-compose-tools{padding-left:22px;padding-right:22px}
+}
