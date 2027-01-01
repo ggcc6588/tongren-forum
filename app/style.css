@@ -486,3 +486,63 @@ img{max-width:100%;height:auto}
   .dm-compose{padding:14px 22px calc(14px + var(--safe-bottom))}
   .dm-compose-tools{padding-left:22px;padding-right:22px}
 }
+
+
+/* Immersive mobile conversation: hide site chrome and let the chat fill the screen. */
+@media(max-width:760px){
+  main[data-chat-open="true"]{
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    height:100dvh;
+    min-height:100dvh;
+    max-height:100dvh;
+    overflow:hidden;
+    padding:0;
+    margin:0;
+  }
+  main[data-chat-open="true"]>.topbar,
+  main[data-chat-open="true"]>.mobile-nav,
+  main[data-chat-open="true"]>footer{display:none!important}
+  main[data-chat-open="true"]>.layout{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    width:100%;
+    min-width:0;
+    min-height:0;
+    height:100%;
+    max-width:none;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+  }
+  main[data-chat-open="true"]>.layout>.main-column{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    width:100%;
+    min-width:0;
+    min-height:0;
+    height:100%;
+    max-width:none;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+  }
+  main[data-chat-open="true"] .dm-chat-screen{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    width:100%;
+    height:100%;
+    min-height:0;
+    max-height:none;
+    margin:0;
+    border:0;
+    border-radius:0;
+    overflow:hidden;
+  }
+  main[data-chat-open="true"] .dm-chat-header{padding-top:calc(7px + env(safe-area-inset-top))}
+  main[data-chat-open="true"] .dm-compose{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
